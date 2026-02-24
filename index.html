@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Devjobs</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+      .dark {
+        background-color: black;
+        color: white;
+      }
+      .dark .int1 {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark input {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .int2 {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .int3 {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .ff {
+        color: gray;
+      }
+      .dark .box {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .head {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .bodyy {
+        background-color: rgb(23, 22, 22);
+      }
+      .dark .footer {
+        background-color: rgb(23, 22, 22);
+      }
+    </style>
+  </head>
+  <div class="dark"></div>
+  <body class="bg-gray-200 relative">
+    <img
+      class="w-full"
+      src="starter-code/assets/desktop/bg-pattern-header.svg"
+    />
+    <nav class="absolute w-full z-2 flex flex-col gap-10 top-15 left-40">
+      <div class="logo flex gap-230">
+        <a href="">
+          <img src="starter-code/assets/desktop/logo.svg" />
+        </a>
+
+        <div class="switch flex gap-6 items-center">
+          <img
+            class="sun w-8 h-8"
+            src="starter-code/assets/desktop/icon-sun.svg"
+          />
+          <img
+            class="moon w-6 h-6"
+            src="starter-code/assets/desktop/icon-moon.svg"
+          />
+        </div>
+      </div>
+      <div class="search flex">
+        <div
+          class="int1 bg-white rounded-l-[8px] w-100 p-4 flex gap-5 border-r-2 border-gray-200 items-center"
+        >
+          <img
+            class="w-7 h-7"
+            src="starter-code/assets/desktop/icon-search.svg"
+          />
+          <input
+            class="input1 bg-white w-full"
+            type="text"
+            placeholder="Filter by title companies, expertise"
+          />
+        </div>
+        <div
+          class="int2 bg-white w-90 p-4 flex gap-5 border-r-2 border-gray-200 items-center"
+        >
+          <img
+            class="w-5 h-7"
+            src="starter-code/assets/desktop/icon-location.svg"
+          />
+          <input
+            class="input2 bg-white w-full"
+            type="text"
+            placeholder="Filter by location"
+          />
+        </div>
+        <div
+          class="int3 bg-white rounded-r-[8px] w-90 p-4 flex gap-5 justify-center items-center"
+        >
+          <input
+            class="input3 bg-white"
+            type="checkbox"
+            placeholder="Filter by title companies,expertise"
+          />
+          <p class="ff font-semibold">Full time only</p>
+          <button
+            class="purpleBut bg-indigo-400 w-30 rounded-[5px] text-white h-10 hover:bg-indigo-800"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div
+      class="container absolute left-40 top-70 grid grid-cols-3 grid-rows-5 gap-10 w-280 h-320"
+    ></div>
+
+    <script>
+      const container = document.querySelector(".container");
+      const purpleBut = document.querySelector(".purpleBut");
+      const search = document.querySelector(".search");
+      const URL = "./data.json";
+
+      async function addBox() {
+        const promise = await fetch(URL);
+        const data = await promise.json();
+        console.log(data);
+
+        container.innerHTML = "";
+
+        const input1 = document.querySelector(".input1");
+        const input2 = document.querySelector(".input2");
+        const input3 = document.querySelector(".input3");
+
+        const value1 = input1.value.trim().toLowerCase();
+        const value2 = input2.value.trim().toLowerCase();
+        const value3 = input3.checked;
+
+        for (let i = 0; i < data.length; i++) {
+          const company = data[i].company.trim().toLowerCase();
+          const location = data[i].location.trim().toLowerCase();
+          const full = data[i].contract.trim().toLowerCase();
+
+          const matched1 = company.includes(value1);
+          const matched2 = location.includes(value2);
+          const matched3 = !value3 || full === "full time";
+
+          if (matched1 && matched2 && matched3) {
+            const box = document.createElement("div");
+            box.innerHTML = `   <div class="box relative bg-white p-7 flex flex-col gap-6 rounded-[5px] hover:brightness-95 ">
+                        <div
+                      style="background-color: ${data[i].logoBackground};"
+                         class="img absolute -top-5  p-4 rounded-[10px]">
+                          <img src=${data[i].logo} />
+                        </div>
+                        <div class="info leading-8 pt-5">
+                          <div class="infooo flex gap-5 text-gray-500">
+                            <p>${data[i].postedAt}</p>
+                            <p>${data[i].contract}</p>
+                          </div>
+                          <p class="font-bold text-[20px] hover:brightness-90 ">${data[i].position}</p>
+                          <p class="text-gray-500">${data[i].company}</p>
+                        </div>
+                        <div class="country">
+                          <p class="text-indigo-700 font-bold">${data[i].location}</p>
+                        </div>
+                      </div>`;
+            container.appendChild(box);
+
+            box.addEventListener("click", function () {
+              container.style.display = "none";
+              search.style.display = "none";
+              const appearBox = document.createElement("div");
+              appearBox.innerHTML = `<div
+                class="appear-box absolute top-50 left-90 z-3 10px] h-auto flex flex-col gap-10"
+              >
+                <div class="head flex w-180 bg-white rounded-[10px]">
+                  <div style="background-color: ${data[i].logoBackground};"
+                    class="logo w-50 h-40 rounded-l-[10px] flex justify-center items-center"
+                  >
+                    <img class="w-auto h-13 " src="${data[i].logo}" />
+                  </div>
+                  <div class="n flex justify-between w-140 p-10 items-center">
+                    <div class="text">
+                      <p>${data[i].company}</p>
+                      <p class="text-gray-500">${data[i].company}</p>
+                    </div>
+                    <button
+                      class="bg-indigo-100 rounded-[5px] p-4 text-indigo-700 font-medium hover:bg-indigo-700 hover:text-white"
+                    >
+                      Company site
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="bodyy bg-white w-180 p-9 flex flex-col gap-8 h-auto rounded-[10px]"
+                >
+                  <div class="name flex justify-between items-center">
+                    <div class="title leading-12">
+                      <div class="infooo flex gap-5 text-gray-500">
+                        <p>${data[i].postedAt}</p>
+                        <p>${data[i].contract}</p>
+                      </div>
+
+                      <h1 class="text-[30px] font-bold">${data[i].position}</h1>
+                      <p class="text-indigo-700 font-bold">${data[i].location}</p>
+                    </div>
+                    <div class="apply">
+                      <button
+                        class="bg-indigo-400 w-45 h-15 rounded-[5px] text-white hover:bg-indigo-800 font-medium"
+                      >
+                        Apply now
+                      </button>
+                    </div>
+                  </div>
+                  <div class="other flex gap-8 flex-col">
+                    <p>
+                    ${data[i].description}
+                    </p>
+                    <h1 class="text-[20px] font-bold">Requirements</h1>
+                  <p> ${data[i].requirements.content}</p>
+
+                    <div class="list flex flex-col gap-4 ">
+                      <li>
+                      ${data[i].requirements.items[0]}
+                      </li>
+                      <li >
+                      ${data[i].requirements.items[1]}
+
+                      </li>
+                      <li >
+                      ${data[i].requirements.items[2]}
+
+                      </li>
+                    </div>
+
+                    <h1 class="text-[20px] font-bold">What You Will Do</h1>
+                    <div class="list  flex flex-col gap-4 ">
+                  <p > ${data[i].role.content}</p>
+
+
+
+                      <li class="mt-3">
+                    ${data[i].role.items[0]}
+                      </li>
+                      <li >
+                      ${data[i].role.items[1]}
+                      </li>
+                      <li >
+                    ${data[i].role.items[2]}
+                      </li>
+                      <li >
+                       ${data[i].role.items[3]}
+                      </li>
+                    </div>
+                  </div>
+                </div>
+
+              </div>`;
+
+              const footer = document.createElement("div");
+              footer.innerHTML = ` <div
+                class="footer absolute flex gap-100 justify-center items-center h-40 top-400 bg-white w-full"
+              >
+                <div class="p">
+                  <h1 class="text-[20px] font-bold">${data[i].position}</h1>
+                  <p class="text-gray-600">${data[i].postedAt}</p>
+                </div>
+                <button
+                  class="bg-indigo-400 w-45 h-15 rounded-[5px] text-white hover:bg-indigo-800 font-medium"
+                >
+                  Apply now
+                </button>
+              </div>`;
+
+              body.appendChild(appearBox);
+              body.appendChild(footer);
+            });
+          }
+        }
+      }
+      addBox();
+
+      purpleBut.addEventListener("click", addBox);
+
+
+      
+      // dark mode
+      const sun = document.querySelector(".sun");
+      const moon = document.querySelector(".moon");
+      const body = document.querySelector("body");
+      const dark = document.querySelector(".dark");
+
+      moon.addEventListener("click", function () {
+        body.classList.add("dark");
+      });
+      sun.addEventListener("click", function () {
+        body.classList.remove("dark");
+      });
+    </script>
+  </body>
+</html>
